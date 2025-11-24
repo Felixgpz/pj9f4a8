@@ -1,0 +1,36 @@
+BOX_IMAGE            = "debian/bookworm64"
+PROVIDER             = "virtualbox"
+NOM_MAQUINA_VIRTUAL  = "pj9f4a8_fepuza"
+NUM_CPUS             = 3
+MEMORIA_RAM          = 3072
+HOSTNAME             = "pj9f4a8-fepuza.fjeclot.local"
+CARPETA_MAQ_FIS      = "../projectes"
+CARPETA_MAQ_VIR      = "/home/vagrant/projectes"
+PORT_VIR1            = 80
+PORT_FIS1            = 8000
+PORT_VIR2            = 443
+PORT_FIS2            = 8443
+PROT                 = "tcp"
+
+Vagrant.configure("2") do |config|
+  config.vm.box = BOX_IMAGE
+  config.vm.provider PROVIDER do |vb|
+    vb.name   = NOM_MAQUINA_VIRTUAL
+    vb.cpus   = NUM_CPUS
+    vb.memory = MEMORIA_RAM
+  end
+
+  config.vm.hostname = HOSTNAME
+
+  config.vm.synced_folder CARPETA_MAQ_FIS, CARPETA_MAQ_VIR
+  config.vm.network "public_network", bridge: true
+
+  config.vm.network "forwarded_port", guest: PORT_VIR1, host: PORT_FIS1, protocol: PROT
+  config.vm.network "forwarded_port", guest: PORT_VIR2, host: PORT_FIS2, protocol: PROT
+
+  config.vm.provision "shell", inline: <<-SHELL
+    apt-get update
+    apt-get install -y net-tools whois aptitude docker.io docker-compose
+    usermod -aG docker vagrant
+  SHELL
+end
